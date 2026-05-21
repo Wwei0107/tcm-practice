@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中药功效记忆练习</title>
+<style>
+/* ===== CSS Variables ===== */
+:root {
+  --color-primary: #1B4332;
+  --color-primary-light: #40916C;
+  --color-primary-bg: #ECFDF5;
+  --color-danger: #B91C1C;
+  --color-danger-bg: #FEF2F2;
+  --color-warning: #B45309;
+  --color-warning-bg: #FFFBEB;
+  --color-bg: #FFFFFF;
+  --color-bg-secondary: #F5F5F4;
+  --color-bg-tertiary: #FAFAF9;
+  --color-text: #1C1917;
+  --color-text-secondary: #78716C;
+  --color-text-tertiary: #A8A29E;
+  --color-border: #E7E5E4;
+  --color-border-light: #F5F5F4;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+  --transition: 150ms ease;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --nav-height: 60px;
+}
+
+/* ===== Reset ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: 400;
+  color: var(--color-text);
+  background: var(--color-bg-secondary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding-bottom: calc(var(--nav-height) + var(--space-4));
+}
+
+button {
+  font-family: inherit; cursor: pointer; border: none;
+  background: none; font-size: var(--text-sm); color: inherit;
+}
+
+/* ===== Header ===== */
+.app-header {
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-3) var(--space-4);
+  position: sticky; top: 0; z-index: 100;
+}
+
+.header-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.app-title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.header-stats {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.header-stats span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* ===== Bottom Navigation ===== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: var(--nav-height);
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  transition: color var(--transition);
+  min-width: 56px;
+  position: relative;
+}
+
+.nav-item:hover { color: var(--color-text); }
+
+.nav-item.active {
+  color: var(--color-primary);
+}
+
+.nav-item svg {
+  width: 22px;
+  height: 22px;
+}
+
+.nav-badge {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  background: var(--color-danger);
+  color: #fff;
+  font-size: 10px;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* ===== Page Container ===== */
+.page-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+/* ===== Pages ===== */
+.page {
+  display: none;
+}
+
+.page.active { display: block; }
+
+/* ===== Mode Tabs (inside practice page) ===== */
+.mode-tabs {
+  display: flex;
+  gap: var(--space-1);
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+  padding: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.mode-tab {
+  flex: 1;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  transition: all var(--transition);
+  white-space: nowrap;
+  text-align: center;
+}
+
+.mode-tab:hover { color: var(--color-text); }
+
+.mode-tab.active {
+  background: var(--color-bg);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ===== Page Title ===== */
+.page-title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  margin-bottom: var(--space-4);
+  color: var(--color-text);
+}
+
+.page-subtitle {
+  font-size: var(--text-base);
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+  margin-top: var(--space-4);
+  color: var(--color-text);
+}
+
+/* ===== Filter Chips ===== */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.filter-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: 20px;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  transition: all var(--transition);
+  user-select: none;
+}
+
+.filter-chip:hover { border-color: var(--color-primary-light); }
+
+.filter-chip.checked {
+  background: var(--color-primary-bg);
+  border-color: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.filter-chip .count {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  background: var(--color-bg-secondary);
+  padding: 0 6px;
+  border-radius: 10px;
+}
+
+.filter-chip.checked .count {
+  background: var(--color-primary-light);
+  color: #fff;
+}
+
+/* ===== Game Area ===== */
+.game-area {
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  padding: var(--space-8) var(--space-6);
+  text-align: center;
+}
+
+.herb-name {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+}
+
+.herb-category {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-2);
+}
+
+.progress-text {
+  font-size: var(--text-sm);
+  color: var(--color-text-tertiary);
+  margin-bottom: var(--space-6);
+}
+
+/* ===== Cards Grid ===== */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-3);
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+@media (max-width: 700px) { .cards-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 500px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.effect-card {
+  position: relative;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4) var(--space-3);
+  font-size: var(--text-base);
+  font-weight: 400;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition), background var(--transition), border-color var(--transition);
+  user-select: none;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.effect-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.effect-card:active { transform: translateY(0); }
+
+.effect-card.selected {
+  background: var(--color-primary-bg);
+  border-color: var(--color-primary-light);
+  color: var(--color-primary);
+  transform: scale(1.04);
+}
+
+.effect-card.selected::after {
+  content: "";
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: 18px;
+  height: 18px;
+  background: var(--color-primary-light);
+  border-radius: 50%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+  background-size: 12px 12px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.effect-card.error-flash {
+  animation: shake 0.4s ease;
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.effect-card.success-flash {
+  animation: successPulse 0.4s ease;
+}
+
+.effect-card.completed {
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+@keyframes successPulse {
+  0% { transform: scale(1); background: var(--color-bg); }
+  50% { transform: scale(1.06); background: var(--color-primary-bg); }
+  100% { transform: scale(1); background: var(--color-bg); }
+}
+
+/* ===== Feedback Toast ===== */
+.feedback-toast {
+  position: fixed;
+  top: var(--space-6);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  z-index: 200;
+  animation: fadeInOut 1.6s ease forwards;
+  pointer-events: none;
+}
+
+.feedback-toast.error {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
+}
+
+.feedback-toast.success {
+  background: var(--color-primary-bg);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary-light);
+}
+
+@keyframes fadeInOut {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-8px); }
+  15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ===== Complete Overlay ===== */
+.complete-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+}
+
+.complete-modal {
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+  padding: var(--space-8);
+  text-align: center;
+  max-width: 400px;
+  width: 90%;
+  box-shadow: var(--shadow-md);
+}
+
+.complete-modal h2 {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  margin-bottom: var(--space-4);
+}
+
+.complete-modal p {
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-6);
+}
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition: all var(--transition);
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.btn-primary:hover { background: var(--color-primary-light); }
+
+.btn-secondary {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.btn-secondary:hover { background: var(--color-bg-secondary); }
+
+.btn-ghost { color: var(--color-text-secondary); }
+
+.btn-ghost:hover {
+  color: var(--color-text);
+  background: var(--color-bg-secondary);
+}
+
+.btn-sm {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.btn-block {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-4);
+}
+
+.btn-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ===== Star Rating ===== */
+.star-rating {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.star-btn {
+  font-size: var(--text-lg);
+  color: var(--color-border);
+  transition: color var(--transition);
+  padding: 0;
+  line-height: 1;
+}
+
+.star-btn.active { color: #EAB308; }
+.star-btn:hover { color: #EAB308; }
+
+/* ===== Fill-in Mode ===== */
+.fill-section {
+  margin-top: var(--space-6);
+}
+
+.fill-input {
+  width: 100%;
+  max-width: 500px;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  font-family: inherit;
+  outline: none;
+  transition: border-color var(--transition);
+}
+
+.fill-input:focus { border-color: var(--color-primary-light); }
+
+.fill-hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin-top: var(--space-2);
+}
+
+.fill-submit {
+  margin-top: var(--space-3);
+}
+
+.fill-result {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.fill-result.correct {
+  background: var(--color-primary-bg);
+  border: 1px solid var(--color-primary-light);
+}
+
+.fill-result.wrong {
+  background: var(--color-danger-bg);
+  border: 1px solid var(--color-danger);
+}
+
+/* ===== Stats Page ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+@media (max-width: 600px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.stat-card {
+  text-align: center;
+  padding: var(--space-4);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.stat-value {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.stat-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  margin-top: var(--space-1);
+}
+
+.mastery-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+/* ===== Accuracy ===== */
+.accuracy-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+}
+
+@media (max-width: 500px) { .accuracy-list { grid-template-columns: 1fr; } }
+
+.accuracy-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  font-size: var(--text-sm);
+}
+
+.accuracy-label {
+  width: 80px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.accuracy-bar {
+  flex: 1;
+  height: 8px;
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.accuracy-fill {
+  height: 100%;
+  border-radius: var(--radius-sm);
+  transition: width 0.3s ease;
+}
+
+.accuracy-pct {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  width: 36px;
+  text-align: right;
+}
+
+/* ===== Calendar ===== */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.calendar-day-header {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  padding: var(--space-1);
+}
+
+.calendar-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  background: var(--color-bg-secondary);
+  cursor: default;
+}
+
+.calendar-day.studied {
+  background: var(--color-primary-bg);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.calendar-day.today {
+  border: 2px solid var(--color-primary);
+}
+
+/* ===== Mastery Tags ===== */
+.mastery-tag {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.mastery-tag.unlearned {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-tertiary);
+}
+
+.mastery-tag.learning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.mastery-tag.mastered {
+  background: var(--color-primary-bg);
+  color: var(--color-primary);
+}
+
+/* ===== Wrong List Page ===== */
+.wrong-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-2);
+}
+
+.wrong-list-item .herb-info { flex: 1; }
+.wrong-list-item .herb-info .name { font-weight: 500; }
+
+.wrong-list-item .herb-info .effects {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.wrong-list-item .wrong-count {
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+  margin-right: var(--space-4);
+  white-space: nowrap;
+}
+
+.herb-tag {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+/* ===== Similar Page ===== */
+.similar-group {
+  margin-bottom: var(--space-6);
+}
+
+.similar-title {
+  font-size: var(--text-base);
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+  color: var(--color-primary);
+}
+
+.similar-herbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-3);
+}
+
+.similar-herb-card {
+  padding: var(--space-4);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.similar-herb-card .herb-name-sm {
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+.similar-herb-card .herb-effects {
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+/* ===== Search ===== */
+.search-input {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-family: inherit;
+  outline: none;
+  transition: border-color var(--transition);
+  background: var(--color-bg);
+}
+
+.search-input:focus { border-color: var(--color-primary-light); }
+
+.search-results {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin-top: var(--space-3);
+}
+
+.search-results .result-item {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+/* ===== Empty State ===== */
+.empty-state {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-8) var(--space-6);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+/* ===== Restart FAB ===== */
+.fab {
+  position: fixed;
+  bottom: calc(var(--nav-height) + var(--space-4) + env(safe-area-inset-bottom, 0px));
+  right: var(--space-4);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-md);
+  z-index: 90;
+  transition: all var(--transition);
+}
+
+.fab:hover { background: var(--color-primary-light); transform: scale(1.05); }
+
+/* ===== Utility ===== */
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gap-2 { gap: var(--space-2); }
+.gap-3 { gap: var(--space-3); }
+.gap-4 { gap: var(--space-4); }
+.mt-4 { margin-top: var(--space-4); }
+.mt-6 { margin-top: var(--space-6); }
+.mb-4 { margin-bottom: var(--space-4); }
+.text-sm { font-size: var(--text-sm); }
+.text-secondary { color: var(--color-text-secondary); }
+.font-medium { font-weight: 500; }
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-inner">
+    <div class="app-title">中药功效记忆练习</div>
+    <div class="header-stats">
+      <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> <span id="timerDisplay">00:00</span></span>
+      <span>重置: <span id="resetCount">0</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: 练习 ===== -->
+<div class="page active" id="page-practice">
+  <div class="page-container">
+    <div class="mode-tabs" id="modeTabs">
+      <button class="mode-tab active" data-mode="card">选择模式</button>
+      <button class="mode-tab" data-mode="reverse">反向模式</button>
+      <button class="mode-tab" data-mode="fill">填空模式</button>
+    </div>
+    <div class="game-area" id="gameArea"></div>
+  </div>
+</div>
+
+<!-- ===== PAGE: 筛选 ===== -->
+<div class="page" id="page-filter">
+  <div class="page-container">
+    <div class="page-title">选择分类</div>
+    <div class="flex-between mb-4">
+      <span class="text-sm text-secondary">已选 <span id="selectedCatCount">0</span> 个分类</span>
+      <div class="gap-2" style="display:flex;">
+        <button class="btn btn-sm btn-ghost" id="selectAllBtn">全选</button>
+        <button class="btn btn-sm btn-ghost" id="deselectAllBtn">清空</button>
+      </div>
+    </div>
+    <div class="filter-chips" id="categoryChips"></div>
+    <button class="btn btn-primary btn-block" id="applyFilterBtn">确认并开始练习</button>
+  </div>
+</div>
+
+<!-- ===== PAGE: 统计 ===== -->
+<div class="page" id="page-stats">
+  <div class="page-container" id="statsContent"></div>
+</div>
+
+<!-- ===== PAGE: 错题 ===== -->
+<div class="page" id="page-wrong">
+  <div class="page-container" id="wrongContent"></div>
+</div>
+
+<!-- ===== PAGE: 对比 ===== -->
+<div class="page" id="page-similar">
+  <div class="page-container" id="similarContent"></div>
+</div>
+
+<!-- ===== FAB: 重新开始 ===== -->
+<button class="fab" id="restartFab" title="重新开始">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+</button>
+
+<!-- ===== Bottom Navigation ===== -->
+<nav class="bottom-nav" id="bottomNav">
+  <button class="nav-item active" data-page="practice">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    <span>练习</span>
+  </button>
+  <button class="nav-item" data-page="filter">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+    <span>筛选</span>
+  </button>
+  <button class="nav-item" data-page="stats">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span>统计</span>
+  </button>
+  <button class="nav-item" data-page="wrong">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    <span>错题</span>
+    <span class="nav-badge" id="wrongBadge" style="display:none;">0</span>
+  </button>
+  <button class="nav-item" data-page="similar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    <span>对比</span>
+  </button>
+</nav>
+
+<div id="toastContainer"></div>
+<div id="completeOverlay"></div>
+
+<script>
+// ===== DATA =====
+const HERB_DATA = (() => {
+  const raw = [
+    ["解表药","发散风寒药","麻黄","发汗解表，宣肺平喘，利水消肿"],
+    ["解表药","发散风寒药","香薷","发汗解表，化湿和中，利水消肿"],
+    ["解表药","发散风寒药","浮萍","发汗解表，透疹止痒，利尿消肿"],
+    ["解表药","发散风寒药","桂枝","发汗解肌，温通经脉，助阳化气"],
+    ["解表药","发散风寒药","紫苏","解表散寒，行气宽中"],
+    ["解表药","发散风寒药","生姜","解表散寒，温中止呕，温肺止咳"],
+    ["解表药","发散风寒药","葱白","发汗解表，散寒通阳"],
+    ["解表药","发散风寒药","荆芥","祛风解表，透疹消疮，止血"],
+    ["解表药","发散风寒药","防风","祛风解表，胜湿止痛，止痉"],
+    ["解表药","发散风寒药","羌活","解表散寒，祛风胜湿，止痛"],
+    ["解表药","发散风寒药","藁本","祛风散寒，除湿止痛"],
+    ["解表药","发散风寒药","细辛","解表散寒，祛风止痛，通窍，温肺化饮"],
+    ["解表药","发散风寒药","白芷","解表散寒，祛风止痛，通鼻窍，燥湿止带，消肿排脓"],
+    ["解表药","发散风寒药","辛夷","发散风寒，通鼻窍"],
+    ["解表药","发散风寒药","苍耳子","发散风寒，通鼻窍，祛风湿，止痛"],
+    ["解表药","发散风寒药","鹅不食草","发散风寒，通鼻窍，止咳，解毒"],
+    ["解表药","发散风寒药","胡荽","发表透疹，开胃消食"],
+    ["解表药","发散风寒药","柽柳","发表透疹，祛风除湿"],
+    ["解表药","发散风热药","蔓荆子","疏散风热，清利头目"],
+    ["解表药","发散风热药","薄荷","疏散风热，清利头目，利咽透疹，疏肝行气"],
+    ["解表药","发散风热药","牛蒡子","疏散风热，宣肺祛痰，利咽透疹，解毒消肿"],
+    ["解表药","发散风热药","蝉蜕","疏散风热，利咽开音，透疹，明目退翳，息风止痉"],
+    ["解表药","发散风热药","桑叶","疏散风热，平抑肝阳，清肝明目，清肺润燥"],
+    ["解表药","发散风热药","菊花","疏散风热，平抑肝阳，清肝明目，清热解毒"],
+    ["解表药","发散风热药","柴胡","解表退热，疏肝解郁，升举阳气"],
+    ["解表药","发散风热药","升麻","解表透疹，清热解毒，升举阳气"],
+    ["解表药","发散风热药","葛根","解肌退热，透疹，生津止渴，升阳止泻"],
+    ["解表药","发散风热药","淡豆豉","解表，除烦，宣发郁热"],
+    ["解表药","发散风热药","木贼","疏散风热，明目退翳"],
+    ["解表药","发散风热药","谷精草","疏散风热，明目退翳"],
+    ["清热药","清热泻火药","生石膏","清热泻火，除烦止渴"],
+    ["清热药","清热泻火药","淡竹叶","清热泻火，除烦利尿"],
+    ["清热药","清热泻火药","煅石膏","敛疮生肌，收湿，止血"],
+    ["清热药","清热泻火药","寒水石","清热泻火"],
+    ["清热药","清热泻火药","竹叶","清热泻火，除烦，生津，利尿"],
+    ["清热药","清热泻火药","知母","清热泻火，滋阴润燥"],
+    ["清热药","清热泻火药","栀子","泻火除烦，清热利湿，凉血解毒"],
+    ["清热药","清热泻火药","天花粉","清热泻火，生津止渴，消肿排脓"],
+    ["清热药","清热泻火药","芦根","清热泻火，生津止渴，除烦，止呕，利尿"],
+    ["清热药","清热泻火药","夏枯草","清热泻火，明目，散结消肿"],
+    ["清热药","清热泻火药","决明子","清热明目，润肠通便"],
+    ["清热药","清热泻火药","鸭跖草","清热泻火，解毒，利水消肿"],
+    ["清热药","清热泻火药","青葙子","清热泻火，明目退翳"],
+    ["清热药","清热泻火药","密蒙花","清热泻火，养肝明目退翳"],
+    ["清热药","清热燥湿药","黄连","清热燥湿，泻火解毒"],
+    ["清热药","清热燥湿药","黄柏","清热燥湿，泻火解毒，除骨蒸"],
+    ["清热药","清热燥湿药","黄芩","清热燥湿，泻火解毒，止血，安胎"],
+    ["清热药","清热燥湿药","龙胆","清热燥湿，泻肝胆火"],
+    ["清热药","清热燥湿药","马尾连","清热燥湿，泻火解毒"],
+    ["清热药","清热燥湿药","三棵针","清热燥湿，泻火解毒"],
+    ["清热药","清热燥湿药","苦参","清热燥湿，杀虫，利尿"],
+    ["清热药","清热燥湿药","苦豆子","清热燥湿，止痛，杀虫"],
+    ["清热药","清热燥湿药","白鲜皮","清热燥湿，祛风解毒"],
+    ["清热药","清热燥湿药","秦皮","清热燥湿，收涩止痢，止带，明目"],
+    ["清热药","清热燥湿药","椿皮","清热燥湿，收敛止带，止泻，止血"],
+    ["清热药","清热解毒药","金银花","清热解毒，疏散风热"],
+    ["清热药","清热解毒药","连翘","清热解毒，消肿散结，疏散风热"],
+    ["清热药","清热解毒药","蒲公英","清热解毒，消肿散结，利湿通淋"],
+    ["清热药","清热解毒药","白花蛇舌草","清热解毒，利湿通淋"],
+    ["清热药","清热解毒药","鱼腥草","清热解毒，消痈排脓，利尿通淋"],
+    ["清热药","清热解毒药","败酱草","清热解毒，消痈排脓，祛瘀止痛"],
+    ["清热药","清热解毒药","野菊花","清热解毒"],
+    ["清热药","清热解毒药","紫花地丁","清热解毒，凉血消肿"],
+    ["清热药","清热解毒药","穿心莲","清热解毒，凉血消肿，燥湿"],
+    ["清热药","清热解毒药","板蓝根","清热解毒，凉血利咽"],
+    ["清热药","清热解毒药","大青叶","清热解毒，凉血消斑"],
+    ["清热药","清热解毒药","青黛","清热解毒，凉血消斑，定惊，清肝泻火"],
+    ["清热药","清热解毒药","重楼","清热解毒，消肿止痛，凉肝定惊"],
+    ["清热药","清热解毒药","白头翁","清热解毒，凉血止痢"],
+    ["清热药","清热解毒药","委陵菜","清热解毒，凉血止痢"],
+    ["清热药","清热解毒药","翻白草","清热解毒，凉血止痢，止血"],
+    ["清热药","清热解毒药","地锦草","清热解毒，凉血止痢，止血"],
+    ["清热药","清热解毒药","马齿苋","清热解毒，凉血止痢，止血"],
+    ["清热药","清热解毒药","贯众","清热解毒，凉血止血，杀虫"],
+    ["清热药","清热解毒药","拳参","清热解毒，凉血止血，镇惊息风"],
+    ["清热药","清热解毒药","四季青","清热解毒，凉血止血，敛疮"],
+    ["清热药","清热解毒药","射干","清热解毒，消痰，利咽"],
+    ["清热药","清热解毒药","山豆根","清热解毒，利咽消肿"],
+    ["清热药","清热解毒药","锦灯笼","清热解毒，利咽化痰，利尿通淋"],
+    ["清热药","清热解毒药","金果榄","清热解毒，利咽止痛"],
+    ["清热药","清热解毒药","青果","清热解毒，利咽生津"],
+    ["清热药","清热解毒药","马勃","清热解毒，利咽止血"],
+    ["清热药","清热解毒药","大血藤","清热解毒，活血，祛风，止痛"],
+    ["清热药","清热解毒药","熊胆","清热解毒，清肝明目，息风止痉"],
+    ["清热药","清热解毒药","千里光","清热解毒，清肝明目"],
+    ["清热药","清热解毒药","鸦胆子","清热解毒，止痢，截疟，腐蚀疣"],
+    ["清热药","清热解毒药","金荞麦","清热解毒，排脓祛瘀"],
+    ["清热药","清热解毒药","绿豆","清热解毒，消暑，利水"],
+    ["清热药","清热解毒药","半边莲","清热解毒，利水消肿"],
+    ["清热药","清热解毒药","山慈菇","清热解毒，消痈散结"],
+    ["清热药","清热解毒药","白蔹","清热解毒，消痈散结，敛疮生肌"],
+    ["清热药","清热解毒药","漏芦","清热解毒，消痈散结，通经下乳，舒筋通脉"],
+    ["清热药","清热解毒药","土茯苓","解毒，除湿，通利关节"],
+    ["清热药","清热解毒药","木蝴蝶","清肺利咽，疏肝和胃"],
+    ["清热药","清热凉血药","生地黄","清热凉血，养阴生津"],
+    ["清热药","清热凉血药","玄参","清热凉血，泻火解毒，滋阴"],
+    ["清热药","清热凉血药","牡丹皮","清热凉血，活血祛瘀"],
+    ["清热药","清热凉血药","赤芍","清热凉血，散瘀止痛"],
+    ["清热药","清热凉血药","紫草","清热凉血，活血，解毒透疹"],
+    ["清热药","清热凉血药","水牛角","清热凉血，解毒，定惊"],
+    ["清热药","清热凉血药","白薇","清热凉血，利尿通淋，解毒疗疮"],
+    ["清热药","清虚热药","青蒿","清透虚热，凉血除蒸，解暑，截疟"],
+    ["清热药","清虚热药","地骨皮","凉血除蒸，清肺降火"],
+    ["清热药","清虚热药","银柴胡","清虚热，除疳热"],
+    ["清热药","清虚热药","胡黄连","退虚热，除疳热，清湿热"],
+    ["泻下药","攻下药","大黄","泻下攻积，清热泻火，凉血解毒，逐瘀通经"],
+    ["泻下药","攻下药","芒硝","泻下攻积，润燥软坚，清热消肿"],
+    ["泻下药","润下药","火麻仁","润肠通便"],
+    ["泻下药","润下药","郁李仁","润肠通便，利水消肿"],
+    ["泻下药","润下药","松子仁","润肠通便，润肺止咳"],
+    ["泻下药","峻下逐水药","京大戟","泻水逐饮，消肿散结"],
+    ["泻下药","峻下逐水药","甘遂","泻水逐饮，消肿散结"],
+    ["泻下药","峻下逐水药","芫花","泻水逐饮，祛痰止咳，杀虫疗疮"],
+    ["泻下药","峻下逐水药","商陆","泻下逐水，消肿散结"],
+    ["泻下药","峻下逐水药","牵牛子","泻下逐水，去积杀虫"],
+    ["泻下药","峻下逐水药","巴豆","峻下冷积，逐水退肿，祛痰利咽，外用蚀疮"],
+    ["泻下药","峻下逐水药","千金子","逐水消肿，破血消癥"],
+    ["祛风湿药","祛风寒湿药","独活","祛风湿，止痛，解表"],
+    ["祛风湿药","祛风寒湿药","防己","祛风湿，止痛，利水消肿"],
+    ["祛风湿药","祛风寒湿药","威灵仙","祛风湿，通络止痛，消骨鲠"],
+    ["祛风湿药","祛风寒湿药","秦艽","祛风湿，通络止痛，退虚热，清湿热"],
+    ["祛风湿药","祛风寒湿药","乌梢蛇","祛风，通络，止痉"],
+    ["祛风湿药","祛风寒湿药","蕲蛇","祛风，通络，止痉"],
+    ["祛风湿药","祛风寒湿药","金钱白花蛇","祛风，通络，止痉"],
+    ["祛风湿药","祛风寒湿药","川乌","祛风湿，温经止痛"],
+    ["祛风湿药","祛风寒湿药","草乌","祛风湿，温经止痛"],
+    ["祛风湿药","祛风寒湿药","雪上一枝蒿","祛风湿，活血止痛"],
+    ["祛风湿药","祛风寒湿药","木瓜","舒筋活络，和胃化湿"],
+    ["祛风湿药","祛风寒湿药","伸筋草","祛风湿，舒筋活络"],
+    ["祛风湿药","祛风寒湿药","蚕沙","祛风湿，和胃化湿"],
+    ["祛风湿药","祛风寒湿药","松节","祛风湿，通络止痛"],
+    ["祛风湿药","祛风寒湿药","寻骨风","祛风湿，通络止痛"],
+    ["祛风湿药","祛风寒湿药","海风藤","祛风湿，通络止痛"],
+    ["祛风湿药","祛风寒湿药","青风藤","祛风湿，通经络，利小便"],
+    ["祛风湿药","祛风寒湿药","海桐皮","祛风湿，通络止痛，杀虫止痒"],
+    ["祛风湿药","祛风寒湿药","路路通","祛风活络，利水，通经"],
+    ["祛风湿药","祛风寒湿药","丁公藤","祛风湿，消肿止痛"],
+    ["祛风湿药","祛风寒湿药","昆明山海棠","祛风湿，祛瘀通络，续筋接骨"],
+    ["祛风湿药","祛风寒湿药","雷公藤","祛风湿，活血通络，消肿止痛，杀虫解毒"],
+    ["祛风湿药","祛风寒湿药","穿山龙","祛风湿，活血通络，清肺化痰"],
+    ["祛风湿药","祛风湿热药","豨莶草","祛风湿，利关节，解毒"],
+    ["祛风湿药","祛风湿热药","桑枝","祛风湿，利关节"],
+    ["祛风湿药","祛风湿热药","老鹳草","祛风湿，通经络，止泻痢，清热解毒"],
+    ["祛风湿药","祛风湿热药","臭梧桐","祛风湿，通经络，平肝"],
+    ["祛风湿药","祛风湿热药","石楠叶","祛风湿，通经络，益肾气"],
+    ["祛风湿药","祛风湿热药","络石藤","祛风通络，凉血消肿"],
+    ["祛风湿药","祛风湿热药","丝瓜络","活血，祛风通络"],
+    ["祛风湿药","祛风湿强筋骨药","桑寄生","祛风湿，补肝肾，强筋骨，安胎"],
+    ["祛风湿药","祛风湿强筋骨药","杜仲","补肝肾，强筋骨，安胎"],
+    ["祛风湿药","祛风湿强筋骨药","续断","补益肝肾，强筋健骨，止血安胎，疗伤续折"],
+    ["祛风湿药","祛风湿强筋骨药","五加皮","祛风湿，补肝肾，强筋骨，利水"],
+    ["祛风湿药","祛风湿强筋骨药","香加皮","利水消肿，祛风湿，强筋骨"],
+    ["祛风湿药","祛风湿强筋骨药","狗脊","补肝肾，强腰膝，祛风湿"],
+    ["祛风湿药","祛风湿强筋骨药","千年健","祛风湿，强筋骨"],
+    ["祛风湿药","祛风湿强筋骨药","鹿衔草","祛风湿，强筋骨，止血，止咳"],
+    ["祛风湿药","祛风湿强筋骨药","雪莲花","祛风湿，强筋骨，补肾阳，调经止血"],
+    ["化湿药","","苍术","燥湿健脾，祛风散寒"],
+    ["化湿药","","厚朴","燥湿消痰，下气除满"],
+    ["化湿药","","佩兰","化湿，解暑"],
+    ["化湿药","","藿香","化湿，解暑，止呕"],
+    ["化湿药","","砂仁","化湿行气，温中止泻，安胎"],
+    ["化湿药","","豆蔻","化湿行气，温中止呕"],
+    ["化湿药","","草豆蔻","燥湿行气，温中止呕"],
+    ["化湿药","","草果","燥湿温中，除痰截疟"],
+    ["利水渗湿药","利水消肿药","猪苓","利水渗湿"],
+    ["利水渗湿药","利水消肿药","泽泻","利水渗湿，泄热"],
+    ["利水渗湿药","利水消肿药","茯苓","利水渗湿，健脾，宁心"],
+    ["利水渗湿药","利水消肿药","薏苡仁","利水渗湿，健脾，除痹，清热排脓"],
+    ["利水渗湿药","利水消肿药","冬瓜皮","利水消肿，清热解毒"],
+    ["利水渗湿药","利水消肿药","葫芦","利水消肿"],
+    ["利水渗湿药","利水消肿药","玉米须","利水消肿，利湿退黄"],
+    ["利水渗湿药","利水消肿药","荠菜","利水消肿，明目，止血"],
+    ["利水渗湿药","利水消肿药","泽漆","利水消肿，化痰止咳，解毒散结"],
+    ["利水渗湿药","利水消肿药","蝼蛄","利水消肿，通淋"],
+    ["利水渗湿药","利水消肿药","枳椇子","利水消肿，解酒毒"],
+    ["利水渗湿药","利尿通淋药","车前子","利尿通淋，渗湿止泻，明目，祛痰"],
+    ["利水渗湿药","利尿通淋药","滑石","利尿通淋，清热解暑，收湿敛疮"],
+    ["利水渗湿药","利尿通淋药","石韦","利尿通淋，清肺止咳，凉血止血"],
+    ["利水渗湿药","利尿通淋药","木通","利尿通淋，清心火，通经下乳"],
+    ["利水渗湿药","利尿通淋药","通草","利尿通淋，通气下乳"],
+    ["利水渗湿药","利尿通淋药","瞿麦","利尿通淋，破血通经"],
+    ["利水渗湿药","利尿通淋药","海金沙","利尿通淋，止痛"],
+    ["利水渗湿药","利尿通淋药","地肤子","利尿通淋，清热利湿，止痒"],
+    ["利水渗湿药","利尿通淋药","萆薢","利湿去浊，祛风除痹"],
+    ["利水渗湿药","利尿通淋药","萹蓄","利尿通淋，杀虫止痒"],
+    ["利水渗湿药","利尿通淋药","冬葵子","利尿通淋，下乳，润肠"],
+    ["利水渗湿药","利尿通淋药","灯心草","利尿通淋，清心降火"],
+    ["利水渗湿药","利湿退黄药","茵陈","清利湿热，利胆退黄"],
+    ["利水渗湿药","利湿退黄药","金钱草","利湿退黄，利尿通淋，解毒消肿"],
+    ["利水渗湿药","利湿退黄药","虎杖","利湿退黄，清热解毒，散瘀止痛，化痰止咳"],
+    ["利水渗湿药","利湿退黄药","鸡骨草","利湿退黄，疏肝止痛，清热解毒"],
+    ["利水渗湿药","利湿退黄药","垂盆草","利湿退黄，清热解毒"],
+    ["利水渗湿药","利湿退黄药","地耳草","利湿退黄，活血消肿，清热解毒"],
+    ["利水渗湿药","利湿退黄药","珍珠草","利湿退黄，明目，消积，清热解毒"],
+    ["温里药","","附子","回阳救逆，补火助阳，散寒止痛"],
+    ["温里药","","肉桂","补火助阳，散寒止痛，温经通脉，引火归源"],
+    ["温里药","","吴茱萸","散寒止痛，降逆止呕，助阳止泻"],
+    ["温里药","","丁香","散寒止痛，温中降逆，温肾助阳"],
+    ["温里药","","干姜","温中散寒，回阳通脉，温肺化饮"],
+    ["温里药","","高良姜","散寒止痛，温中止呕"],
+    ["温里药","","小茴香","散寒止痛，理气和胃"],
+    ["温里药","","花椒","温中止痛，杀虫止痒"],
+    ["温里药","","胡椒","温中散寒，下气消痰"],
+    ["温里药","","荜茇","温中散寒，下气止痛"],
+    ["温里药","","荜澄茄","温中散寒，行气止痛"],
+    ["理气药","","陈皮","理气健脾，燥湿化痰"],
+    ["理气药","","枳实","破气消积，化痰除痞"],
+    ["理气药","","青皮","疏肝破气，消积化滞"],
+    ["理气药","","香附","疏肝解郁，调经止痛，理气调中"],
+    ["理气药","","木香","行气止痛，健脾消食"],
+    ["理气药","","沉香","行气止痛，温中止呕，纳气平喘"],
+    ["理气药","","川楝子","行气止痛，杀虫"],
+    ["理气药","","薤白","通阳散结，行气导滞"],
+    ["理气药","","荔枝核","行气散结，散寒止痛"],
+    ["理气药","","檀香","行气止痛，散寒调中"],
+    ["理气药","","乌药","行气止痛，温肾散寒"],
+    ["理气药","","青木香","行气止痛，解毒消肿"],
+    ["理气药","","柿蒂","降气止呃"],
+    ["理气药","","刀豆","降气止呃，温肾助阳"],
+    ["理气药","","九香虫","理气止痛，温肾助阳"],
+    ["理气药","","佛手","疏肝解郁，理气和中，燥湿化痰"],
+    ["理气药","","香橼","疏肝解郁，理气和中，燥湿化痰"],
+    ["理气药","","绿萼梅","疏肝解郁，和中，化痰"],
+    ["理气药","","玫瑰花","疏肝解郁，活血止痛"],
+    ["理气药","","娑罗子","疏肝解郁，和胃止痛"],
+    ["理气药","","天仙藤","理气祛湿，活血止痛"],
+    ["理气药","","大腹皮","行气宽中，利水消肿"],
+    ["理气药","","甘松","行气止痛，开郁醒脾"],
+    ["消食药","","山楂","消食化积，行气散瘀"],
+    ["消食药","","麦芽","消食健胃，回乳消胀"],
+    ["消食药","","稻芽","消食和中，健脾开胃"],
+    ["消食药","","神曲","消食和胃"],
+    ["消食药","","鸡内金","消食健胃，涩精止遗"],
+    ["消食药","","莱菔子","消食除胀，降气化痰"],
+    ["消食药","","隔山消","消食健胃，理气止痛，催乳"],
+    ["消食药","","鸡矢藤","消食健胃，化痰止咳，清热解毒，止痛"],
+    ["消食药","","阿魏","化癥散痞，消积，杀虫"],
+    ["驱虫药","","使君子","杀虫消积"],
+    ["驱虫药","","雷丸","杀虫消积"],
+    ["驱虫药","","鹤虱","杀虫消积"],
+    ["驱虫药","","芜荑","杀虫消积"],
+    ["驱虫药","","槟榔","杀虫消积，行气，利水，截疟"],
+    ["驱虫药","","榧子","杀虫消积，润肠通便，润肺止咳"],
+    ["驱虫药","","南瓜子","杀虫"],
+    ["驱虫药","","鹤草芽","杀虫"],
+    ["驱虫药","","苦楝皮","杀虫，疗癣"],
+    ["止血药","凉血止血药","大蓟","凉血止血，散瘀解毒消痈"],
+    ["止血药","凉血止血药","小蓟","凉血止血，散瘀解毒消痈"],
+    ["止血药","凉血止血药","地榆","凉血止血，解毒敛疮"],
+    ["止血药","凉血止血药","侧柏叶","凉血止血，化痰止咳"],
+    ["止血药","凉血止血药","槐花","凉血止血，清肝泻火"],
+    ["止血药","凉血止血药","白茅根","凉血止血，清热利尿，清肺胃热"],
+    ["止血药","凉血止血药","苎麻根","凉血止血，安胎，清热解毒"],
+    ["止血药","凉血止血药","羊蹄","凉血止血，解毒杀虫，泻下"],
+    ["止血药","化瘀止血药","三七","化瘀止血，活血定痛"],
+    ["止血药","化瘀止血药","五灵脂","活血止痛，化瘀止血"],
+    ["止血药","化瘀止血药","血竭","活血定痛，化瘀止血，敛疮生肌"],
+    ["止血药","化瘀止血药","茜草","凉血化瘀止血，通经"],
+    ["止血药","化瘀止血药","蒲黄","止血，化瘀，利尿"],
+    ["止血药","化瘀止血药","花蕊石","化瘀止血"],
+    ["止血药","化瘀止血药","降香","化瘀止血，理气止痛"],
+    ["止血药","收敛止血药","白及","收敛止血，消肿生肌"],
+    ["止血药","收敛止血药","仙鹤草","收敛止血，止痢，截疟，补虚"],
+    ["止血药","收敛止血药","棕榈炭","收敛止血"],
+    ["止血药","收敛止血药","藕节","收敛止血"],
+    ["止血药","收敛止血药","血余炭","收敛止血，化瘀利尿"],
+    ["止血药","收敛止血药","紫珠","凉血收敛止血，清热解毒"],
+    ["止血药","收敛止血药","木","收敛止血，清热解毒，止泻"],
+    ["止血药","温经止血药","艾叶","温经止血，散寒调经，安胎"],
+    ["止血药","温经止血药","炮姜","温经止血，温中止痛"],
+    ["止血药","温经止血药","灶心土","温中止血，止呕，止泻"],
+    ["活血化瘀药","活血止痛药","延胡索","活血，行气，止痛"],
+    ["活血化瘀药","活血止痛药","乳香","活血，行气，止痛，消肿生肌"],
+    ["活血化瘀药","活血止痛药","没药","活血，止痛，消肿生肌"],
+    ["活血化瘀药","活血止痛药","川芎","活血，行气，祛风止痛"],
+    ["活血化瘀药","活血止痛药","姜黄","活血，行气，通经止痛"],
+    ["活血化瘀药","活血止痛药","莪术","破血行气，消积止痛"],
+    ["活血化瘀药","活血止痛药","三棱","破血行气，消积止痛"],
+    ["活血化瘀药","活血止痛药","郁金","活血止痛，行气解郁，清心凉血，利胆退黄"],
+    ["活血化瘀药","活血止痛药","夏天无","活血通络，行气止痛，祛风除湿"],
+    ["活血化瘀药","活血止痛药","枫香脂","活血止痛，止血，解毒，生肌"],
+    ["活血化瘀药","活血调经药","红花","活血通经，祛瘀止痛"],
+    ["活血化瘀药","活血调经药","丹参","活血调经，祛瘀止痛，凉血消痈，除烦安神"],
+    ["活血化瘀药","活血调经药","桃仁","活血祛瘀，润肠通便，止咳平喘"],
+    ["活血化瘀药","活血调经药","益母草","活血调经，利水消肿，清热解毒"],
+    ["活血化瘀药","活血调经药","泽兰","活血调经，利水消肿"],
+    ["活血化瘀药","活血调经药","月季花","活血调经，疏肝解郁，消肿解毒"],
+    ["活血化瘀药","活血调经药","牛膝","活血通经，补肝肾，强筋骨，利水通淋，引火下行"],
+    ["活血化瘀药","活血调经药","穿山甲","活血消癥，通经，下乳，消肿排脓"],
+    ["活血化瘀药","活血调经药","王不留行","活血通经，下乳消痈，利尿通淋"],
+    ["活血化瘀药","活血调经药","鸡血藤","行血补血，调经，舒筋活络"],
+    ["活血化瘀药","活血调经药","凌霄花","破瘀通经，凉血祛风"],
+    ["活血化瘀药","活血疗伤药","马钱子","散结消肿，通络止痛"],
+    ["活血化瘀药","活血疗伤药","自然铜","散瘀止痛，接骨疗伤"],
+    ["活血化瘀药","活血疗伤药","土鳖虫","破血逐瘀，续筋接骨"],
+    ["活血化瘀药","活血疗伤药","水蛭","破血通经，逐瘀消癥"],
+    ["活血化瘀药","活血疗伤药","虻虫","破血逐瘀，散积消癥"],
+    ["活血化瘀药","活血疗伤药","斑蝥","破血逐瘀，散结消癥，攻毒蚀疮"],
+    ["活血化瘀药","活血疗伤药","骨碎补","活血续伤，补肾强骨"],
+    ["活血化瘀药","活血疗伤药","苏木","活血疗伤，祛瘀通经"],
+    ["活血化瘀药","活血疗伤药","儿茶","活血疗伤，止血生肌，收湿敛疮，清肺化痰"],
+    ["活血化瘀药","活血疗伤药","刘寄奴","散瘀止痛，疗伤止血，破血通经，消食化积"],
+    ["活血化瘀药","破血消癥药","莪术","破血行气，消积止痛"],
+    ["活血化瘀药","破血消癥药","三棱","破血行气，消积止痛"],
+    ["活血化瘀药","破血消癥药","水蛭","破血通经，逐瘀消癥"],
+    ["活血化瘀药","破血消癥药","虻虫","破血逐瘀，散积消癥"],
+    ["活血化瘀药","破血消癥药","斑蝥","破血逐瘀，散结消癥，攻毒蚀疮"],
+    ["活血化瘀药","破血消癥药","穿山甲","活血消癥，通经，下乳，消肿排脓"],
+    ["化痰止咳平喘药","温化寒痰药","半夏","燥湿化痰，降逆止呕，消痞散结，外用消肿止痛"],
+    ["化痰止咳平喘药","温化寒痰药","旋覆花","降气化痰，降逆止呕"],
+    ["化痰止咳平喘药","温化寒痰药","天南星","燥湿化痰，祛风解痉，外用散结消肿"],
+    ["化痰止咳平喘药","温化寒痰药","禹白附","燥湿化痰，祛风止痉，止痛，解毒散结"],
+    ["化痰止咳平喘药","温化寒痰药","白前","降气化痰"],
+    ["化痰止咳平喘药","温化寒痰药","前胡","降气化痰，疏散风热"],
+    ["化痰止咳平喘药","温化寒痰药","皂荚","祛痰开窍，散结消肿"],
+    ["化痰止咳平喘药","温化寒痰药","白芥子","温肺化痰，利气散结，通络止痛"],
+    ["化痰止咳平喘药","温化寒痰药","猫爪草","化痰散结，解毒消肿"],
+    ["化痰止咳平喘药","清化热痰药","川贝母","清热化痰，润肺止咳，散结消肿"],
+    ["化痰止咳平喘药","清化热痰药","浙贝母","清热化痰，散结消痈"],
+    ["化痰止咳平喘药","清化热痰药","瓜蒌","清热化痰，宽胸散结，润肠通便"],
+    ["化痰止咳平喘药","清化热痰药","竹茹","清热化痰，除烦止呕"],
+    ["化痰止咳平喘药","清化热痰药","竹沥","清热豁痰，定惊利窍"],
+    ["化痰止咳平喘药","清化热痰药","天竺黄","清热化痰，清心定惊"],
+    ["化痰止咳平喘药","清化热痰药","马兜铃","清肺化痰，止咳平喘，清肠消痔"],
+    ["化痰止咳平喘药","清化热痰药","胖大海","清肺化痰，利咽开音，润肠通便"],
+    ["化痰止咳平喘药","清化热痰药","罗汉果","清肺利咽，化痰止咳，润肠通便"],
+    ["化痰止咳平喘药","清化热痰药","海蛤壳","清肺化痰，软坚散结"],
+    ["化痰止咳平喘药","清化热痰药","海浮石","清肺化痰，软坚散结，利尿通淋"],
+    ["化痰止咳平喘药","清化热痰药","昆布","消痰软坚，利水消肿"],
+    ["化痰止咳平喘药","清化热痰药","海藻","消痰软坚，利水消肿"],
+    ["化痰止咳平喘药","清化热痰药","桔梗","宣肺，祛痰，利咽，排脓"],
+    ["化痰止咳平喘药","清化热痰药","黄药子","化痰散结消瘿，清热解毒"],
+    ["化痰止咳平喘药","清化热痰药","瓦楞子","消痰软坚，化瘀散结，制酸止痛"],
+    ["化痰止咳平喘药","清化热痰药","礞石","坠痰下气，平肝镇惊"],
+    ["化痰止咳平喘药","止咳平喘药","桑白皮","泻肺平喘，利水消肿"],
+    ["化痰止咳平喘药","止咳平喘药","葶苈子","泻肺平喘，利水消肿"],
+    ["化痰止咳平喘药","止咳平喘药","苦杏仁","止咳平喘，润肠通便"],
+    ["化痰止咳平喘药","止咳平喘药","紫苏子","降气化痰，止咳平喘，润肠通便"],
+    ["化痰止咳平喘药","止咳平喘药","百部","润肺止咳，杀虫灭虱"],
+    ["化痰止咳平喘药","止咳平喘药","紫菀","润肺化痰止咳"],
+    ["化痰止咳平喘药","止咳平喘药","款冬花","润肺下气，止咳化痰"],
+    ["化痰止咳平喘药","止咳平喘药","枇杷叶","清肺止咳，降逆止呕"],
+    ["化痰止咳平喘药","止咳平喘药","白果","敛肺化痰定喘，止带缩尿"],
+    ["化痰止咳平喘药","止咳平喘药","满山红","止咳祛痰平喘"],
+    ["化痰止咳平喘药","止咳平喘药","华山参","温肺祛痰，止咳平喘"],
+    ["化痰止咳平喘药","止咳平喘药","洋金花","平喘止咳，麻醉镇痛，止痉"],
+    ["化痰止咳平喘药","止咳平喘药","胡颓子叶","平喘止咳，止血，解毒"],
+    ["化痰止咳平喘药","止咳平喘药","矮地茶","止咳平喘，清利湿热，活血化瘀"],
+    ["安神药","重镇安神药","朱砂","清心镇惊，安神解毒"],
+    ["安神药","重镇安神药","琥珀","镇惊安神，活血散瘀，利尿通淋"],
+    ["安神药","重镇安神药","磁石","镇惊安神，平肝潜阳，聪耳明目，纳气平喘"],
+    ["安神药","重镇安神药","龙骨","镇惊安神，平肝潜阳，收敛固涩"],
+    ["安神药","重镇安神药","牡蛎","重镇安神，平肝潜阳，收敛固涩，软坚散结"],
+    ["安神药","养心安神药","酸枣仁","养心益肝，安神，敛汗，生津"],
+    ["安神药","养心安神药","柏子仁","养心安神，润肠通便"],
+    ["安神药","养心安神药","首乌藤","养血安神，祛风通络"],
+    ["安神药","养心安神药","合欢皮","解郁安神，活血消肿"],
+    ["安神药","养心安神药","远志","安神益智，祛痰开窍，消散痈肿"],
+    ["安神药","养心安神药","灵芝","补气安神，止咳平喘"],
+    ["安神药","养心安神药","缬草","安神，理气，止痛"],
+    ["平肝息风药","平抑肝阳药","石决明","平肝潜阳，清肝明目"],
+    ["平肝息风药","平抑肝阳药","珍珠母","平肝潜阳，清肝明目，镇惊安神"],
+    ["平肝息风药","平抑肝阳药","紫贝齿","平肝潜阳，清肝明目，镇惊安神"],
+    ["平肝息风药","平抑肝阳药","代赭石","平肝潜阳，重镇降逆，凉血止血"],
+    ["平肝息风药","平抑肝阳药","刺蒺藜","平肝疏肝，祛风明目"],
+    ["平肝息风药","平抑肝阳药","罗布麻叶","平抑肝阳，清热利尿"],
+    ["平肝息风药","平抑肝阳药","生铁落","平肝镇惊"],
+    ["平肝息风药","息风止痉药","羚羊角","平肝息风，清肝明目，清热解毒"],
+    ["平肝息风药","息风止痉药","钩藤","清热平肝，息风止痉"],
+    ["平肝息风药","息风止痉药","天麻","息风止痉，平抑肝阳，祛风通络"],
+    ["平肝息风药","息风止痉药","全蝎","息风镇痉，攻毒散结，通络止痛"],
+    ["平肝息风药","息风止痉药","蜈蚣","息风镇痉，攻毒散结，通络止痛"],
+    ["平肝息风药","息风止痉药","牛黄","化痰开窍，凉肝息风，清热解毒"],
+    ["平肝息风药","息风止痉药","僵蚕","祛风止痉，祛风止痛，化痰散结"],
+    ["平肝息风药","息风止痉药","地龙","清热息风定惊，通络，平喘，利尿"],
+    ["平肝息风药","息风止痉药","珍珠","安神定惊，明目消翳，解毒生肌"],
+    ["开窍药","","麝香","开窍醒神，活血通经，消肿止痛"],
+    ["开窍药","","石菖蒲","开窍醒神，化湿和胃，宁神益志"],
+    ["开窍药","","苏合香","开窍醒神，辟秽止痛"],
+    ["开窍药","","蟾酥","开窍醒神，解毒止痛"],
+    ["开窍药","","冰片","开窍醒神，清热止痛"],
+    ["补虚药","补气药","人参","大补元气，补脾益肺，生津，安神益智"],
+    ["补虚药","补气药","党参","补脾肺气，补血，生津"],
+    ["补虚药","补气药","西洋参","补气养阴，清热生津"],
+    ["补虚药","补气药","太子参","补气健脾，生津润肺"],
+    ["补虚药","补气药","黄芪","补气健脾，升阳举陷，益卫固表，利尿消肿，托毒生肌"],
+    ["补虚药","补气药","山药","益气养阴，补脾肺肾，固精止带"],
+    ["补虚药","补气药","白术","益气健脾，燥湿利水，止汗，安胎"],
+    ["补虚药","补气药","白扁豆","补脾和中，化湿"],
+    ["补虚药","补气药","甘草","补脾益气，祛痰止咳，缓急止痛，清热解毒，调和诸药"],
+    ["补虚药","补气药","饴糖","补益中气，缓急止痛，润肺止咳"],
+    ["补虚药","补气药","绞股蓝","益气健脾，化痰止咳，清热解毒"],
+    ["补虚药","补气药","大枣","补中益气，养血安神"],
+    ["补虚药","补气药","蜂蜜","补中，润燥，止痛，解毒"],
+    ["补虚药","补气药","刺五加","益气健脾，补肾安神"],
+    ["补虚药","补气药","红景天","健脾益气，清肺止咳，活血化瘀"],
+    ["补虚药","补气药","沙棘","健脾消食，止咳祛痰，活血祛瘀"],
+    ["补虚药","补阳药","鹿茸","补肾阳，益精血，强筋骨，调冲任，托疮毒"],
+    ["补虚药","补阳药","紫河车","补肾益精，养血益气"],
+    ["补虚药","补阳药","巴戟天","补肾助阳，祛风除湿"],
+    ["补虚药","补阳药","淫羊藿","补肾壮阳，祛风除湿"],
+    ["补虚药","补阳药","仙茅","温肾壮阳，祛寒除湿"],
+    ["补虚药","补阳药","阳起石","温肾壮阳"],
+    ["补虚药","补阳药","肉苁蓉","补肾助阳，润肠通便"],
+    ["补虚药","补阳药","锁阳","补肾助阳，润肠通便"],
+    ["补虚药","补阳药","核桃仁","补肾温肺，润肠通便"],
+    ["补虚药","补阳药","蛤蟆油","补肾益精，养阴润肺"],
+    ["补虚药","补阳药","菟丝子","补肾益精，养肝明目，止泻，安胎"],
+    ["补虚药","补阳药","沙苑子","补肾固精，养肝明目"],
+    ["补虚药","补阳药","补骨脂","补肾壮阳，固精缩尿，温脾止泻，纳气平喘"],
+    ["补虚药","补阳药","韭菜子","补肾壮阳，固精缩尿"],
+    ["补虚药","补阳药","益智仁","暖肾固精缩尿，温脾开胃摄唾"],
+    ["补虚药","补阳药","蛤蚧","补肺益肾，纳气平喘，助阳益精"],
+    ["补虚药","补阳药","冬虫夏草","补肾益肺，止血化痰"],
+    ["补虚药","补阳药","胡芦巴","温肾助阳，散寒止痛"],
+    ["补虚药","补阳药","海马","补肾壮阳，调气活血"],
+    ["补虚药","补阳药","海狗肾","暖肾壮阳，益精补髓"],
+    ["补虚药","补阳药","紫石英","温肾助阳，镇心安神，温肺平喘"],
+    ["补虚药","补阳药","羊红膻","温肾助阳，活血化瘀，养心安神，温肺散寒"],
+    ["补虚药","补血药","当归","补血调经，活血止痛，润肠通便"],
+    ["补虚药","补血药","何首乌","制用补益精血，生用解毒截疟润肠通便"],
+    ["补虚药","补血药","熟地黄","补血养阴，填精益髓"],
+    ["补虚药","补血药","阿胶","补血，滋阴，润肺，止血"],
+    ["补虚药","补血药","白芍","养血敛阴，柔肝止痛，平抑肝阳"],
+    ["补虚药","补血药","龙眼肉","补益心脾，养血安神"],
+    ["补虚药","补血药","楮实子","滋肾清肝，明目，利尿"],
+    ["补虚药","补阴药","北沙参","养阴清肺，益胃生津"],
+    ["补虚药","补阴药","南沙参","养阴清肺，益胃生津，补气，化痰"],
+    ["补虚药","补阴药","玉竹","养阴润燥，生津止渴"],
+    ["补虚药","补阴药","天冬","养阴润燥，清肺生津"],
+    ["补虚药","补阴药","百合","养阴润肺，清心安神"],
+    ["补虚药","补阴药","麦冬","养阴润肺，清心除烦，益胃生津"],
+    ["补虚药","补阴药","石斛","益胃生津，滋阴清热"],
+    ["补虚药","补阴药","黄精","补气养阴，健脾润肺，益肾"],
+    ["补虚药","补阴药","明党参","润肺化痰，养阴和胃，平肝"],
+    ["补虚药","补阴药","龟甲","滋阴潜阳，益肾健骨，养血补心"],
+    ["补虚药","补阴药","鳖甲","滋阴潜阳，软坚散结，退热除蒸"],
+    ["补虚药","补阴药","枸杞子","滋补肝肾，益精明目"],
+    ["补虚药","补阴药","女贞子","滋补肝肾，乌须明目"],
+    ["补虚药","补阴药","墨旱莲","滋补肝肾，凉血止血"],
+    ["补虚药","补阴药","桑椹","滋阴补血，生津润燥"],
+    ["补虚药","补阴药","黑芝麻","补肝肾，润肠通便"],
+    ["收涩药","固表止汗药","麻黄根","固表止汗"],
+    ["收涩药","固表止汗药","浮小麦","固表止汗，益气，除热"],
+    ["收涩药","固表止汗药","糯稻根须","固表止汗，益胃生津，退虚热"],
+    ["收涩药","敛肺涩肠药","五味子","收敛固涩，益气生津，补肾宁心"],
+    ["收涩药","敛肺涩肠药","五倍子","敛肺降火，止咳止汗，涩肠止泻，固精止遗，收敛止血，收湿敛疮"],
+    ["收涩药","敛肺涩肠药","乌梅","敛肺止咳，涩肠止泻，安蛔止痛，生津止渴"],
+    ["收涩药","敛肺涩肠药","诃子","涩肠止泻，敛肺止咳，利咽开音"],
+    ["收涩药","敛肺涩肠药","罂粟壳","涩肠止泻，敛肺止咳，止痛"],
+    ["收涩药","敛肺涩肠药","肉豆蔻","涩肠止泻，温中行气"],
+    ["收涩药","敛肺涩肠药","石榴皮","涩肠止泻，收敛止血，杀虫"],
+    ["收涩药","敛肺涩肠药","赤石脂","涩肠止泻，收敛止血，敛疮生肌"],
+    ["收涩药","敛肺涩肠药","禹余粮","涩肠止泻，收敛止血，止带"],
+    ["收涩药","固精缩尿止带药","山茱萸","补益肝肾，收敛固涩"],
+    ["收涩药","固精缩尿止带药","桑螵蛸","固精缩尿，补肾助阳"],
+    ["收涩药","固精缩尿止带药","覆盆子","固精缩尿，益肝肾明目"],
+    ["收涩药","固精缩尿止带药","芡实","益肾固精，除湿止带，健脾止泻"],
+    ["收涩药","固精缩尿止带药","莲子","益肾固精，补脾止泻，止带，养心安神"],
+    ["收涩药","固精缩尿止带药","海螵蛸","固精止带，收敛止血，制酸止痛，收湿敛疮"],
+    ["收涩药","固精缩尿止带药","金樱子","固精缩尿止带，涩肠止泻"],
+    ["收涩药","固精缩尿止带药","刺猬皮","固精缩尿，收敛止血"],
+    ["收涩药","固精缩尿止带药","鸡冠花","收敛止带，止血，止痢"],
+    ["涌吐药","","常山","涌吐痰涎，截疟"],
+    ["涌吐药","","胆矾","涌吐痰涎，解毒收湿，祛腐蚀疮"],
+    ["涌吐药","","瓜蒂","涌吐痰食，祛湿退黄"],
+    ["攻毒杀虫止痒药","","雄黄","解毒，杀虫"],
+    ["攻毒杀虫止痒药","","大蒜","解毒，杀虫，消肿，止痢"],
+    ["攻毒杀虫止痒药","","蜂房","攻毒杀虫，祛风止痛"],
+    ["攻毒杀虫止痒药","","白矾","外用解毒杀虫燥湿止痒，内服止泻化痰"],
+    ["攻毒杀虫止痒药","","硫黄","外用解毒杀虫止痒，内服补火助阳通便"],
+    ["攻毒杀虫止痒药","","土荆皮","杀虫止痒"],
+    ["攻毒杀虫止痒药","","蛇床子","杀虫止痒，燥湿祛风，温肾壮阳"],
+    ["攻毒杀虫止痒药","","樟脑","除湿杀虫，温散止痛，开窍辟秽"],
+    ["攻毒杀虫止痒药","","木鳖子","攻毒疗疮，消肿散结"],
+    ["拔毒化腐生肌药","","升药","拔毒，去腐"],
+    ["拔毒化腐生肌药","","铅丹","拔毒生肌，杀虫止痒"],
+    ["拔毒化腐生肌药","","砒石","外用攻毒杀虫蚀疮去腐，内服劫痰平喘截疟"],
+    ["拔毒化腐生肌药","","轻粉","外用攻毒杀虫敛疮，内服逐水通便"],
+    ["拔毒化腐生肌药","","炉甘石","解毒明目退翳，收湿止痒敛疮"],
+    ["拔毒化腐生肌药","","硼砂","外用清热解毒，内服清肺化痰"]
+  ];
+  return raw.map(r => ({
+    category: r[0],
+    subcategory: r[1] || "",
+    name: r[2],
+    effectsRaw: r[3]
+  }));
+})();
+
+function parseEffects(effectsStr) {
+  const cleaned = effectsStr
+    .replace(/[。；;]/g, "，")
+    .replace(/[，,、]\s*/g, "，")
+    .replace(/^[，,、]+|[，,、]+$/g, "");
+  const segments = cleaned.split(/[，,、]/).filter(s => s.trim());
+  const result = [];
+  for (const seg of segments) {
+    const trimmed = seg.trim();
+    if (!trimmed) continue;
+    const chineseOnly = trimmed.replace(/[^一-鿿]/g, "");
+    if (chineseOnly.length > 4) {
+      for (let i = 0; i < chineseOnly.length; i += 4) {
+        const chunk = chineseOnly.slice(i, i + 4);
+        if (chunk) result.push(chunk);
+      }
+    } else if (chineseOnly.length > 0) {
+      result.push(chineseOnly);
+    }
+  }
+  return [...new Set(result)];
+}
+
+HERB_DATA.forEach(h => { h.effects = parseEffects(h.effectsRaw); });
+
+const GLOBAL_WORD_BANK = [...new Set(HERB_DATA.flatMap(h => h.effects))];
+const CATEGORIES = [...new Set(HERB_DATA.map(h => h.category))];
+
+const EFFECT_TO_HERBS = {};
+HERB_DATA.forEach((h, idx) => {
+  h.effects.forEach(e => {
+    if (!EFFECT_TO_HERBS[e]) EFFECT_TO_HERBS[e] = [];
+    EFFECT_TO_HERBS[e].push(idx);
+  });
+});
+
+function buildSimilarGroups() {
+  const groups = {};
+  HERB_DATA.forEach((h, idx) => {
+    const key = h.subcategory || h.category;
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(idx);
+  });
+  const result = [];
+  for (const [key, indices] of Object.entries(groups)) {
+    if (indices.length < 2) continue;
+    const pairs = [];
+    for (let i = 0; i < indices.length; i++) {
+      for (let j = i + 1; j < indices.length; j++) {
+        const a = HERB_DATA[indices[i]];
+        const b = HERB_DATA[indices[j]];
+        const overlap = a.effects.filter(e => b.effects.includes(e));
+        if (overlap.length >= 2) pairs.push({ a: indices[i], b: indices[j], overlap });
+      }
+    }
+    if (pairs.length > 0) result.push({ groupName: key, pairs });
+  }
+  return result;
+}
+const SIMILAR_GROUPS = buildSimilarGroups();
+
+// ===== STATE =====
+const DEFAULT_SETTINGS = {
+  activeCategories: [...CATEGORIES],
+  starRatings: {},
+  mode: 'card',
+  currentIndex: 0,
+  order: [],
+  wrongList: {},
+  stats: {},
+  studyLog: {},
+  srQueue: [],
+  timerSeconds: 0,
+  resetCount: 0
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('tcm_study_state');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      return { ...DEFAULT_SETTINGS, ...parsed };
+    }
+  } catch (e) { /* ignore */ }
+  return { ...DEFAULT_SETTINGS };
+}
+
+function saveState() {
+  try { localStorage.setItem('tcm_study_state', JSON.stringify(state)); } catch (e) { /* ignore */ }
+  updateWrongBadge();
+}
+
+// ===== GAME STATE =====
+let gameState = {
+  selectedCards: new Set(),
+  isComplete: false,
+  cardPool: [],
+  switching: false,
+  fillSubmitted: false,
+  reverseEffect: '',
+  reverseCorrectIndices: []
+};
+
+// ===== DERIVED DATA =====
+function getFilteredHerbs() {
+  return HERB_DATA
+    .map((h, i) => ({ ...h, index: i }))
+    .filter(h => state.activeCategories.includes(h.category));
+}
+
+function buildOrder() {
+  const filtered = getFilteredHerbs();
+  const indices = filtered.map(h => h.index);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  return indices;
+}
+
+// ===== TIMER =====
+let timerInterval = null;
+
+function startTimer() {
+  if (timerInterval) return;
+  timerInterval = setInterval(() => {
+    state.timerSeconds++;
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('timerDisplay');
+  if (el) {
+    const m = Math.floor(state.timerSeconds / 60).toString().padStart(2, '0');
+    const s = (state.timerSeconds % 60).toString().padStart(2, '0');
+    el.textContent = m + ':' + s;
+  }
+}
+
+// ===== TOAST =====
+function showToast(msg, type) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'feedback-toast ' + type;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(function() { toast.remove(); }, 1700);
+}
+
+// ===== CARD POOL =====
+function generateCardPool(herb) {
+  const correctEffects = herb.effects;
+  const otherEffects = GLOBAL_WORD_BANK.filter(function(e) { return !correctEffects.includes(e); });
+  for (let i = otherEffects.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [otherEffects[i], otherEffects[j]] = [otherEffects[j], otherEffects[i]];
+  }
+  const targetTotal = Math.max(10, Math.min(14, correctEffects.length + 8));
+  const distractorsNeeded = targetTotal - correctEffects.length;
+  const distractors = otherEffects.slice(0, Math.max(distractorsNeeded, correctEffects.length > 0 ? 6 : 10));
+  const pool = correctEffects.map(function(e) { return { text: e, isCorrect: true }; })
+    .concat(distractors.map(function(e) { return { text: e, isCorrect: false }; }));
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool;
+}
+
+function generateReverseCardPool(herb) {
+  const correctEffects = herb.effects;
+  const effect = correctEffects[Math.floor(Math.random() * correctEffects.length)];
+  if (!effect) return { effect: '', pool: [], correctIndices: [] };
+  const correctHerbIndices = EFFECT_TO_HERBS[effect] || [];
+  const filteredCorrect = correctHerbIndices.filter(function(i) {
+    return state.activeCategories.includes(HERB_DATA[i].category);
+  });
+  const otherHerbs = HERB_DATA
+    .map(function(h, i) { return i; })
+    .filter(function(i) {
+      return !filteredCorrect.includes(i) && state.activeCategories.includes(HERB_DATA[i].category);
+    });
+  for (let i = otherHerbs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [otherHerbs[i], otherHerbs[j]] = [otherHerbs[j], otherHerbs[i]];
+  }
+  const targetTotal = Math.max(8, Math.min(12, filteredCorrect.length + 6));
+  const distractorsNeeded = targetTotal - filteredCorrect.length;
+  const distractors = otherHerbs.slice(0, Math.max(distractorsNeeded, filteredCorrect.length > 0 ? 5 : 8));
+  const pool = filteredCorrect.map(function(i) { return { text: HERB_DATA[i].name, isCorrect: true, herbIndex: i }; })
+    .concat(distractors.map(function(i) { return { text: HERB_DATA[i].name, isCorrect: false, herbIndex: i }; }));
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return { effect: effect, pool: pool, correctIndices: filteredCorrect };
+}
+
+// ===== RENDER GAME =====
+function getCurrentHerb() {
+  if (state.order.length === 0 || state.currentIndex >= state.order.length) return null;
+  return HERB_DATA[state.order[state.currentIndex]];
+}
+
+function renderGame() {
+  const herb = getCurrentHerb();
+  const gameArea = document.getElementById('gameArea');
+  if (!herb) {
+    renderComplete();
+    return;
+  }
+  const mode = state.mode;
+  gameState.selectedCards = new Set();
+  gameState.isComplete = false;
+  gameState.switching = false;
+  gameState.fillSubmitted = false;
+
+  if (mode === 'card') {
+    gameState.cardPool = generateCardPool(herb);
+    renderCardMode(herb, gameArea);
+  } else if (mode === 'reverse') {
+    const rp = generateReverseCardPool(herb);
+    gameState.cardPool = rp.pool;
+    gameState.reverseEffect = rp.effect;
+    gameState.reverseCorrectIndices = rp.correctIndices;
+    renderReverseMode(herb, gameArea);
+  } else if (mode === 'fill') {
+    renderFillMode(herb, gameArea);
+  }
+  startTimer();
+}
+
+function renderCardMode(herb, container) {
+  const correctCount = herb.effects.length;
+  const idx = state.order[state.currentIndex];
+  container.innerHTML =
+    '<div class="herb-name">' + herb.name + '</div>' +
+    '<div class="herb-category">' + herb.category + (herb.subcategory ? ' · ' + herb.subcategory : '') + '</div>' +
+    '<div class="progress-text">' + (state.currentIndex + 1) + ' / ' + state.order.length + ' &nbsp;|&nbsp; 需选 ' + correctCount + ' 个功效 &nbsp;|&nbsp; ' + renderStars(idx) + '</div>' +
+    '<div class="cards-grid" id="cardsGrid"></div>';
+  renderCards('cardsGrid', gameState.cardPool);
+}
+
+function renderReverseMode(herb, container) {
+  const correctCount = gameState.reverseCorrectIndices.length;
+  const idx = state.order[state.currentIndex];
+  container.innerHTML =
+    '<div class="herb-name">' + gameState.reverseEffect + '</div>' +
+    '<div class="herb-category">哪些药有此功效？</div>' +
+    '<div class="progress-text">' + (state.currentIndex + 1) + ' / ' + state.order.length + ' &nbsp;|&nbsp; 需选 ' + correctCount + ' 个药名 &nbsp;|&nbsp; ' + renderStars(idx) + '</div>' +
+    '<div class="cards-grid" id="cardsGrid"></div>';
+  renderCards('cardsGrid', gameState.cardPool);
+}
+
+function renderCards(gridId, pool) {
+  const grid = document.getElementById(gridId);
+  if (!grid) return;
+  grid.innerHTML = '';
+  pool.forEach(function(card, idx) {
+    const div = document.createElement('div');
+    div.className = 'effect-card';
+    div.textContent = card.text;
+    div.addEventListener('click', function() { handleCardClick(idx, div); });
+    grid.appendChild(div);
+  });
+}
+
+function handleCardClick(idx, cardEl) {
+  if (gameState.isComplete || gameState.switching) return;
+  const card = gameState.cardPool[idx];
+  if (!card) return;
+  if (gameState.selectedCards.has(idx)) return;
+
+  if (card.isCorrect) {
+    gameState.selectedCards.add(idx);
+    cardEl.classList.add('selected');
+    const herb = getCurrentHerb();
+    if (!herb) return;
+    const correctCount = state.mode === 'reverse'
+      ? gameState.reverseCorrectIndices.length
+      : herb.effects.length;
+    if (gameState.selectedCards.size === correctCount) {
+      gameState.isComplete = true;
+      gameState.switching = true;
+      showToast('正确！', 'success');
+      const allCards = document.querySelectorAll('#cardsGrid .effect-card');
+      allCards.forEach(function(c) { c.classList.add('success-flash'); });
+      recordStat(state.order[state.currentIndex], true);
+      updateSR(state.order[state.currentIndex], true);
+      logStudy();
+      saveState();
+      setTimeout(function() { advanceHerb(); }, 1500);
+    }
+  } else {
+    gameState.switching = true;
+    state.resetCount++;
+    document.getElementById('resetCount').textContent = state.resetCount;
+    cardEl.classList.add('error-flash');
+    const allCards = document.querySelectorAll('#cardsGrid .effect-card');
+    allCards.forEach(function(c) {
+      if (c.classList.contains('selected')) {
+        c.classList.remove('selected');
+        c.classList.add('error-flash');
+      }
+    });
+    gameState.selectedCards.clear();
+    const herb = getCurrentHerb();
+    if (herb) {
+      const herbIdx = state.order[state.currentIndex];
+      state.wrongList[herbIdx] = (state.wrongList[herbIdx] || 0) + 1;
+      recordStat(herbIdx, false);
+      updateSR(herbIdx, false);
+    }
+    saveState();
+    showToast('选错了，请重新选择该名字的所有功效', 'error');
+    setTimeout(function() {
+      allCards.forEach(function(c) { c.classList.remove('error-flash'); });
+      gameState.switching = false;
+    }, 500);
+  }
+}
+
+function advanceHerb() {
+  state.currentIndex++;
+  saveState();
+  if (state.currentIndex >= state.order.length) {
+    renderComplete();
+    stopTimer();
+  } else {
+    renderGame();
+  }
+}
+
+// ===== FILL MODE =====
+function renderFillMode(herb, container) {
+  const idx = state.order[state.currentIndex];
+  container.innerHTML =
+    '<div class="herb-name">' + herb.name + '</div>' +
+    '<div class="herb-category">' + herb.category + (herb.subcategory ? ' · ' + herb.subcategory : '') + '</div>' +
+    '<div class="progress-text">' + (state.currentIndex + 1) + ' / ' + state.order.length + ' &nbsp;|&nbsp; 默写功效 &nbsp;|&nbsp; ' + renderStars(idx) + '</div>' +
+    '<div class="fill-section">' +
+      '<input type="text" class="fill-input" id="fillInput" placeholder="请输入该药的功效，用逗号或顿号分隔..." autocomplete="off">' +
+      '<div class="fill-hint">提示：该药有 ' + herb.effects.length + ' 个功效词组</div>' +
+      '<button class="btn btn-primary fill-submit" id="fillSubmitBtn">提交</button>' +
+      '<div id="fillResult"></div>' +
+    '</div>';
+  document.getElementById('fillSubmitBtn').addEventListener('click', handleFillSubmit);
+  document.getElementById('fillInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') handleFillSubmit();
+  });
+  document.getElementById('fillInput').focus();
+}
+
+function handleFillSubmit() {
+  if (gameState.fillSubmitted) return;
+  gameState.fillSubmitted = true;
+  const herb = getCurrentHerb();
+  if (!herb) return;
+  const input = document.getElementById('fillInput').value.trim();
+  const userEffects = parseEffects(input);
+  const correctEffects = herb.effects;
+  const correctSet = new Set(correctEffects);
+  const userSet = new Set(userEffects);
+  const matched = correctEffects.filter(function(e) { return userSet.has(e); });
+  const missed = correctEffects.filter(function(e) { return !userSet.has(e); });
+  const extra = userEffects.filter(function(e) { return !correctSet.has(e); });
+  const accuracy = correctEffects.length > 0 ? matched.length / correctEffects.length : 0;
+  const isCorrect = accuracy >= 0.8 && extra.length === 0;
+
+  const resultDiv = document.getElementById('fillResult');
+  var html = '';
+  if (isCorrect) {
+    html += '<div class="fill-result correct"><strong>正确！</strong> (' + matched.length + '/' + correctEffects.length + ')<br>';
+    html += '你的答案：' + (userEffects.join('，') || '(空)') + '<br>';
+    html += '标准答案：' + correctEffects.join('，') + '</div>';
+    recordStat(state.order[state.currentIndex], true);
+    updateSR(state.order[state.currentIndex], true);
+  } else {
+    html += '<div class="fill-result wrong"><strong>未完全正确</strong> (命中' + matched.length + '/' + correctEffects.length + ')<br>';
+    html += '你的答案：' + (userEffects.join('，') || '(空)') + '<br>';
+    if (missed.length) html += '遗漏功效：' + missed.join('，') + '<br>';
+    if (extra.length) html += '多余内容：' + extra.join('，') + '<br>';
+    html += '标准答案：' + correctEffects.join('，') + '</div>';
+    state.wrongList[state.order[state.currentIndex]] = (state.wrongList[state.order[state.currentIndex]] || 0) + 1;
+    recordStat(state.order[state.currentIndex], false);
+    updateSR(state.order[state.currentIndex], false);
+  }
+  resultDiv.innerHTML = html;
+  logStudy();
+  saveState();
+  document.getElementById('fillSubmitBtn').disabled = true;
+  document.getElementById('fillInput').disabled = true;
+  setTimeout(function() { advanceHerb(); }, isCorrect ? 2000 : 4000);
+}
+
+// ===== COMPLETE =====
+function renderComplete() {
+  const elapsed = state.timerSeconds;
+  const m = Math.floor(elapsed / 60);
+  const s = elapsed % 60;
+  const overlay = document.getElementById('completeOverlay');
+  overlay.innerHTML =
+    '<div class="complete-overlay">' +
+      '<div class="complete-modal">' +
+        '<h2>全部完成！</h2>' +
+        '<p>总耗时：' + m + '分' + s + '秒<br>重置次数：' + state.resetCount + '<br>已练习：' + state.order.length + ' 味药</p>' +
+        '<button class="btn btn-primary" onclick="restartSession()">重新开始</button>' +
+      '</div>' +
+    '</div>';
+  overlay.style.display = 'block';
+  document.getElementById('gameArea').innerHTML =
+    '<div class="herb-name">练习完成</div>' +
+    '<div class="herb-category">总耗时 ' + m + '分' + s + '秒 · 重置 ' + state.resetCount + ' 次</div>' +
+    '<button class="btn btn-primary btn-block" onclick="restartSession()">重新开始</button>';
+}
+
+function restartSession() {
+  stopTimer();
+  state.currentIndex = 0;
+  state.order = buildOrder();
+  state.timerSeconds = 0;
+  state.resetCount = 0;
+  document.getElementById('resetCount').textContent = '0';
+  updateTimerDisplay();
+  document.getElementById('completeOverlay').style.display = 'none';
+  gameState = {
+    selectedCards: new Set(),
+    isComplete: false,
+    cardPool: [],
+    switching: false,
+    fillSubmitted: false,
+    reverseEffect: '',
+    reverseCorrectIndices: []
+  };
+  saveState();
+  renderGame();
+  startTimer();
+}
+
+// ===== STATS =====
+function recordStat(herbIdx, correct) {
+  if (!state.stats[herbIdx]) state.stats[herbIdx] = { correct: 0, wrong: 0, total: 0 };
+  state.stats[herbIdx].total++;
+  if (correct) { state.stats[herbIdx].correct++; }
+  else { state.stats[herbIdx].wrong++; }
+}
+
+function getCategoryStats() {
+  const catStats = {};
+  CATEGORIES.forEach(function(cat) { catStats[cat] = { correct: 0, wrong: 0, total: 0 }; });
+  for (const [idxStr, stat] of Object.entries(state.stats)) {
+    const idx = parseInt(idxStr);
+    const herb = HERB_DATA[idx];
+    if (herb && catStats[herb.category]) {
+      catStats[herb.category].correct += stat.correct;
+      catStats[herb.category].wrong += stat.wrong;
+      catStats[herb.category].total += stat.total;
+    }
+  }
+  return catStats;
+}
+
+function getMasteryLevel(herbIdx) {
+  const stat = state.stats[herbIdx];
+  if (!stat || stat.total === 0) return 'unlearned';
+  const acc = stat.correct / stat.total;
+  if (acc >= 0.8 && stat.total >= 3) return 'mastered';
+  return 'learning';
+}
+
+// ===== SPACED REPETITION =====
+function updateSR(herbIdx, correct) {
+  if (!state.srQueue) state.srQueue = [];
+  state.srQueue = state.srQueue.filter(function(e) { return e.herbIdx !== herbIdx; });
+  const now = Date.now();
+  if (correct) {
+    const stat = state.stats[herbIdx];
+    const interval = stat ? Math.min(stat.correct * 2, 30) : 2;
+    state.srQueue.push({ herbIdx: herbIdx, nextReview: now + interval * 60000, interval: interval });
+  } else {
+    state.srQueue.push({ herbIdx: herbIdx, nextReview: now + 30000, interval: 0.5 });
+  }
+}
+
+// ===== STUDY LOG =====
+function logStudy() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (!state.studyLog[today]) state.studyLog[today] = { seconds: 0, count: 0 };
+  state.studyLog[today].count++;
+  state.studyLog[today].seconds = state.timerSeconds;
+  const keys = Object.keys(state.studyLog);
+  if (keys.length > 90) {
+    const sorted = keys.sort();
+    for (let i = 0; i < sorted.length - 90; i++) { delete state.studyLog[sorted[i]]; }
+  }
+}
+
+// ===== STARS =====
+function renderStars(herbIdx) {
+  const rating = state.starRatings[herbIdx] || 0;
+  var html = '<span class="star-rating">';
+  for (var i = 1; i <= 3; i++) {
+    html += '<button class="star-btn' + (i <= rating ? ' active' : '') + '" onclick="event.stopPropagation();toggleStar(' + herbIdx + ',' + i + ')">★</button>';
+  }
+  html += '</span>';
+  return html;
+}
+
+function toggleStar(herbIdx, level) {
+  if (state.starRatings[herbIdx] === level) {
+    delete state.starRatings[herbIdx];
+  } else {
+    state.starRatings[herbIdx] = level;
+  }
+  saveState();
+  renderGame();
+}
+
+// ===== UPDATE WRONG BADGE =====
+function updateWrongBadge() {
+  const badge = document.getElementById('wrongBadge');
+  if (!badge) return;
+  const count = Object.keys(state.wrongList).length;
+  if (count > 0) {
+    badge.style.display = 'flex';
+    badge.textContent = count > 99 ? '99+' : count;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+// ===== PAGE NAVIGATION =====
+let currentPage = 'practice';
+
+function navigateTo(pageName) {
+  if (currentPage === pageName) return;
+  currentPage = pageName;
+
+  // Update page visibility
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const pageEl = document.getElementById('page-' + pageName);
+  if (pageEl) pageEl.classList.add('active');
+
+  // Update nav
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.page === pageName);
+  });
+
+  // Render content for the page
+  if (pageName === 'filter') renderFilterPage();
+  if (pageName === 'stats') renderStatsPage();
+  if (pageName === 'wrong') renderWrongPage();
+  if (pageName === 'similar') renderSimilarPage();
+
+  // Show/hide FAB (only on practice page)
+  const fab = document.getElementById('restartFab');
+  fab.style.display = pageName === 'practice' ? 'flex' : 'none';
+}
+
+// ===== FILTER PAGE =====
+function renderFilterPage() {
+  const container = document.getElementById('categoryChips');
+  container.innerHTML = CATEGORIES.map(function(cat) {
+    const checked = state.activeCategories.includes(cat);
+    const count = HERB_DATA.filter(function(h) { return h.category === cat; }).length;
+    return '<div class="filter-chip' + (checked ? ' checked' : '') + '" data-cat="' + cat + '" onclick="toggleFilterChip(this)">' +
+      cat + ' <span class="count">' + count + '</span>' +
+      '</div>';
+  }).join('');
+  updateFilterCount();
+}
+
+function toggleFilterChip(chip) {
+  const cat = chip.dataset.cat;
+  if (state.activeCategories.includes(cat)) {
+    if (state.activeCategories.length <= 1) return; // keep at least 1
+    state.activeCategories = state.activeCategories.filter(function(c) { return c !== cat; });
+    chip.classList.remove('checked');
+  } else {
+    state.activeCategories.push(cat);
+    chip.classList.add('checked');
+  }
+  saveState();
+  updateFilterCount();
+}
+
+function updateFilterCount() {
+  document.getElementById('selectedCatCount').textContent = state.activeCategories.length;
+}
+
+document.getElementById('selectAllBtn').addEventListener('click', function() {
+  state.activeCategories = [...CATEGORIES];
+  saveState();
+  renderFilterPage();
+});
+
+document.getElementById('deselectAllBtn').addEventListener('click', function() {
+  state.activeCategories = [CATEGORIES[0]];
+  saveState();
+  renderFilterPage();
+});
+
+document.getElementById('applyFilterBtn').addEventListener('click', function() {
+  stopTimer();
+  state.currentIndex = 0;
+  state.order = buildOrder();
+  state.timerSeconds = 0;
+  state.resetCount = 0;
+  document.getElementById('resetCount').textContent = '0';
+  updateTimerDisplay();
+  document.getElementById('completeOverlay').style.display = 'none';
+  gameState = {
+    selectedCards: new Set(),
+    isComplete: false,
+    cardPool: [],
+    switching: false,
+    fillSubmitted: false,
+    reverseEffect: '',
+    reverseCorrectIndices: []
+  };
+  saveState();
+  navigateTo('practice');
+  renderGame();
+  startTimer();
+});
+
+// ===== STATS PAGE =====
+function renderStatsPage() {
+  const catStats = getCategoryStats();
+  const totalHerbs = HERB_DATA.length;
+  const studiedHerbs = Object.keys(state.stats).length;
+  const masteredHerbs = Object.keys(state.stats).filter(function(i) { return getMasteryLevel(parseInt(i)) === 'mastered'; }).length;
+  const learningHerbs = studiedHerbs - masteredHerbs;
+  const unlearnedHerbs = totalHerbs - studiedHerbs;
+
+  var accItems = '';
+  for (const [cat, stat] of Object.entries(catStats)) {
+    if (stat.total === 0) continue;
+    const pct = Math.round(stat.correct / stat.total * 100);
+    const color = pct >= 80 ? 'var(--color-primary)' : pct >= 50 ? 'var(--color-warning)' : 'var(--color-danger)';
+    accItems += '<div class="accuracy-item">' +
+      '<span class="accuracy-label">' + cat + '</span>' +
+      '<div class="accuracy-bar"><div class="accuracy-fill" style="width:' + pct + '%;background:' + color + '"></div></div>' +
+      '<span class="accuracy-pct">' + pct + '%</span></div>';
+  }
+
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const firstDay = new Date(year, month, 1).getDay();
+  const todayStr = now.toISOString().slice(0, 10);
+
+  var calHtml = '<div class="calendar-grid">';
+  var headers = ['日', '一', '二', '三', '四', '五', '六'];
+  headers.forEach(function(h) { calHtml += '<div class="calendar-day-header">' + h + '</div>'; });
+  for (var i = 0; i < firstDay; i++) { calHtml += '<div class="calendar-day"></div>'; }
+  for (var d = 1; d <= daysInMonth; d++) {
+    var dateStr = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    var log = state.studyLog[dateStr];
+    var isToday = dateStr === todayStr;
+    var studied = log && log.count > 0;
+    var cls = 'calendar-day';
+    if (studied) cls += ' studied';
+    if (isToday) cls += ' today';
+    calHtml += '<div class="' + cls + '" title="' + (studied ? log.count + '味药' : '') + '">' + d + '</div>';
+  }
+  calHtml += '</div>';
+
+  document.getElementById('statsContent').innerHTML =
+    '<div class="page-title">学习统计</div>' +
+    '<div class="stats-grid">' +
+      '<div class="stat-card"><div class="stat-value">' + totalHerbs + '</div><div class="stat-label">总药数</div></div>' +
+      '<div class="stat-card"><div class="stat-value">' + studiedHerbs + '</div><div class="stat-label">已学习</div></div>' +
+      '<div class="stat-card"><div class="stat-value">' + masteredHerbs + '</div><div class="stat-label">已掌握</div></div>' +
+      '<div class="stat-card"><div class="stat-value">' + unlearnedHerbs + '</div><div class="stat-label">未学习</div></div>' +
+    '</div>' +
+    '<div class="page-subtitle">掌握度分布</div>' +
+    '<div class="mastery-row">' +
+      '<span class="mastery-tag mastered">已掌握 ' + masteredHerbs + '</span>' +
+      '<span class="mastery-tag learning">学习中 ' + learningHerbs + '</span>' +
+      '<span class="mastery-tag unlearned">未学习 ' + unlearnedHerbs + '</span>' +
+    '</div>' +
+    '<div class="page-subtitle">分类正确率</div>' +
+    '<div class="accuracy-list">' + (accItems || '<span class="text-sm text-secondary">暂无数据</span>') + '</div>' +
+    '<div class="page-subtitle">' + year + '年' + (month + 1) + '月学习记录</div>' +
+    calHtml;
+}
+
+// ===== WRONG PAGE =====
+function renderWrongPage() {
+  const entries = Object.entries(state.wrongList).sort(function(a, b) { return b[1] - a[1]; });
+  const container = document.getElementById('wrongContent');
+  if (entries.length === 0) {
+    container.innerHTML = '<div class="page-title">错题本</div><div class="empty-state">暂无错题记录，继续加油！</div>';
+    return;
+  }
+  var html = '<div class="flex-between mb-4"><span class="page-title" style="margin-bottom:0;">错题本</span>';
+  html += '<button class="btn btn-primary btn-sm" id="practiceWrongBtn">专项练习错题</button></div>';
+  entries.forEach(function(entry) {
+    const idx = parseInt(entry[0]);
+    const count = entry[1];
+    const herb = HERB_DATA[idx];
+    if (!herb) return;
+    html += '<div class="wrong-list-item">' +
+      '<div class="herb-info">' +
+        '<div class="name">' + herb.name + ' <span class="herb-tag">' + herb.category + '</span></div>' +
+        '<div class="effects">' + herb.effects.join('，') + '</div>' +
+      '</div>' +
+      '<span class="wrong-count">答错 ' + count + ' 次</span>' +
+    '</div>';
+  });
+  container.innerHTML = html;
+
+  const btn = document.getElementById('practiceWrongBtn');
+  if (btn) {
+    btn.addEventListener('click', function() {
+      const wrongIndices = Object.keys(state.wrongList).map(Number);
+      if (wrongIndices.length === 0) return;
+      stopTimer();
+      state.order = wrongIndices.sort(function() { return Math.random() - 0.5; });
+      state.currentIndex = 0;
+      state.timerSeconds = 0;
+      state.resetCount = 0;
+      document.getElementById('resetCount').textContent = '0';
+      updateTimerDisplay();
+      document.getElementById('completeOverlay').style.display = 'none';
+      navigateTo('practice');
+      renderGame();
+      startTimer();
+    });
+  }
+}
+
+// ===== SIMILAR PAGE =====
+function renderSimilarPage() {
+  var html = '<div class="page-title">相似药对比</div>';
+  html += '<input type="text" class="search-input mb-4" id="effectSearch" placeholder="搜索功效，如&ldquo;利水消肿&rdquo;..." oninput="handleEffectSearch(this.value)">';
+  html += '<div id="effectSearchResults" class="search-results"></div>';
+  html += '<div class="mt-4" id="similarGroupsContainer">';
+
+  SIMILAR_GROUPS.slice(0, 20).forEach(function(group) {
+    const herbSet = new Set();
+    group.pairs.forEach(function(p) { herbSet.add(p.a); herbSet.add(p.b); });
+    html += '<div class="similar-group">' +
+      '<div class="similar-title">' + group.groupName + '</div>' +
+      '<div class="similar-herbs">';
+    herbSet.forEach(function(idx) {
+      const herb = HERB_DATA[idx];
+      html += '<div class="similar-herb-card">' +
+        '<div class="herb-name-sm">' + herb.name + '</div>' +
+        '<div class="herb-effects">' + herb.effects.join('，') + '</div>' +
+      '</div>';
+    });
+    html += '</div></div>';
+  });
+  html += '</div>';
+  document.getElementById('similarContent').innerHTML = html;
+}
+
+function handleEffectSearch(query) {
+  const container = document.getElementById('effectSearchResults');
+  if (!container) return;
+  if (!query || query.trim().length < 2) {
+    container.innerHTML = '';
+    return;
+  }
+  const q = query.trim();
+  const matchingEffects = [...new Set(GLOBAL_WORD_BANK.filter(function(e) { return e.includes(q); }))];
+  var html = '';
+  matchingEffects.slice(0, 15).forEach(function(effect) {
+    const herbIndices = EFFECT_TO_HERBS[effect] || [];
+    const herbNames = herbIndices.map(function(i) { return HERB_DATA[i].name; }).join('、');
+    html += '<div class="result-item"><strong>' + effect + '</strong>：' + herbNames + '</div>';
+  });
+  if (html === '') html = '<div class="result-item text-secondary">未找到匹配的功效</div>';
+  container.innerHTML = html;
+}
+
+// ===== EVENT LISTENERS =====
+// Mode tabs
+document.getElementById('modeTabs').addEventListener('click', function(e) {
+  const tab = e.target.closest('.mode-tab');
+  if (!tab) return;
+  document.querySelectorAll('#modeTabs .mode-tab').forEach(function(t) { t.classList.remove('active'); });
+  tab.classList.add('active');
+  const newMode = tab.dataset.mode;
+  if (state.mode !== newMode) {
+    state.mode = newMode;
+    state.currentIndex = 0;
+    state.order = buildOrder();
+    state.timerSeconds = 0;
+    state.resetCount = 0;
+    document.getElementById('resetCount').textContent = '0';
+    updateTimerDisplay();
+    stopTimer();
+    document.getElementById('completeOverlay').style.display = 'none';
+    saveState();
+    renderGame();
+    startTimer();
+  }
+});
+
+// Bottom nav
+document.getElementById('bottomNav').addEventListener('click', function(e) {
+  const navItem = e.target.closest('.nav-item');
+  if (!navItem) return;
+  const page = navItem.dataset.page;
+  navigateTo(page);
+});
+
+// FAB restart
+document.getElementById('restartFab').addEventListener('click', restartSession);
+
+// ===== INIT =====
+function init() {
+  if (state.order.length === 0) state.order = buildOrder();
+  if (state.srQueue && state.srQueue.length > 0) {
+    const now = Date.now();
+    const due = state.srQueue.filter(function(e) { return e.nextReview <= now; }).map(function(e) { return e.herbIdx; });
+    if (due.length > 0) {
+      state.order = due.concat(state.order.filter(function(i) { return !due.includes(i); }));
+      state.currentIndex = 0;
+    }
+  }
+  document.getElementById('resetCount').textContent = state.resetCount;
+  updateTimerDisplay();
+  updateWrongBadge();
+  renderGame();
+  startTimer();
+}
+
+init();
+</script>
+</body>
+</html>
